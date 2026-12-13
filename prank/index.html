@@ -371,6 +371,12 @@
   .menu .act { font-size: clamp(9.5px, .8vw, 11.5px); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
                color: inherit; text-decoration: none; }
   @media (max-width: 680px) { .menu { --step: 6px; } }
+  .menu .group { margin: 0 0 clamp(10px, 1.1vw, 16px); text-align: center;
+                 font: 700 clamp(15px, 1.45vw, 21px)/1 "Times New Roman", Tinos, Times, serif;
+                 -webkit-text-stroke: .55px currentColor;          /* heavier than the face's own bold */
+                 letter-spacing: .26em; text-transform: uppercase; padding-left: .26em;
+                 mix-blend-mode: multiply; filter: blur(.2px); }
+  .menu ul + .group { margin-top: clamp(26px, 2.8vw, 40px); }
   .menu .act:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 
@@ -642,12 +648,14 @@
     </div>
   </div>
 
-  <nav class="menu" aria-label="Prank Agency services">
+  <nav class="menu" aria-label="Prank Agency">
+    <h2 class="group">Services</h2>
     <ul>
       <li style="--i:0"><span class="t">Prank consultancy</span><span class="dots" aria-hidden="true"></span><a class="act" href="#">Request</a></li>
       <li style="--i:1"><span class="t">Digital pranks</span><span class="dots" aria-hidden="true"></span><a class="act" href="#">Request</a></li>
       <li style="--i:2"><span class="t">Personalised pranks</span><span class="dots" aria-hidden="true"></span><a class="act" href="#">Request</a></li>
       <li style="--i:3"><span class="t">Prank calls</span><span class="dots" aria-hidden="true"></span><a class="act" href="#">Request</a></li>
+
       <li style="--i:4"><span class="t">Archive of pranks</span><span class="dots" aria-hidden="true"></span><a class="act" href="#">View</a></li>
       <li style="--i:5"><span class="t">Prank theory</span><span class="dots" aria-hidden="true"></span><a class="act" href="#">View</a></li>
       <li style="--i:6"><span class="t">Prank picks</span><span class="dots" aria-hidden="true"></span><a class="act" href="#">View</a></li>
