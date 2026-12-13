@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Digital Prank Form – PA, Inc</title>
+<title>Request form – PA, Inc</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700&family=Special+Elite&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap">
@@ -60,7 +60,9 @@
   .sheet { width: min(620px, calc(100vw - 32px)); margin: clamp(22px, 3vw, 36px) auto clamp(70px, 9vw, 120px); }
   .ink { mix-blend-mode: multiply; filter: blur(.2px); }
   /* everything on the form is typed, on an old typewriter */
-  .sheet, .sheet input, .sheet textarea, .sheet button, .sheet .note { font-family: "Special Elite", "Courier New", Courier, monospace !important; font-style: normal !important; }
+  .sheet, .sheet button, .sheet .note { font-family: "Special Elite", "Courier New", Courier, monospace !important; font-style: normal !important; }
+  /* what people type in is set in Times New Roman, like the main page */
+  .sheet input, .sheet textarea { font-family: "Times New Roman", Tinos, Times, serif !important; font-size: 16px !important; color: #000 !important; }
   /* the form's number sits a line higher than the date, like a printed form */
   .head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 6px;
           font-size: clamp(12.5px, 1.05vw, 14px); letter-spacing: .01em; }
@@ -179,8 +181,9 @@
 </header>
 
 <main class="sheet ink">
-  <div class="head"><span class="no">Digital Prank Form #00E13</span><span>PA, 2026</span></div>
+  <div class="head"><span class="no"><span id="form-name">Digital Prank Form</span> #<span id="form-no">00E13</span></span><span>PA, 2026</span></div>
   <form class="frame" id="prank-form" autocomplete="off">
+    <input type="hidden" name="form" id="f-form"><input type="hidden" name="number" id="f-no">
     <label class="q"><span>Name</span><input name="name"></label>
     <label class="q"><span>Gender</span><input name="gender"></label>
     <label class="q"><span>Fav color</span><input name="color"></label>
@@ -193,6 +196,28 @@
 </main>
 
 <script>
+  // one form, four kinds: the menu's REQUEST links say which one with ?type=
+  (() => {
+    const kinds = {
+      consultancy:  'Prank Consultancy Form',
+      digital:      'Digital Prank Form',
+      personalised: 'Personalised Prank Form',
+      calls:        'Prank Call Form'
+    };
+    const type = new URLSearchParams(location.search).get('type');
+    const name = kinds[type] || kinds.digital;
+    // a fresh number every time the form is opened: two digits, a letter, two digits (like 00E13),
+    // made from the time and a random part so two people almost never get the same one
+    const seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
+    const d = n => String(n % 100).padStart(2, '0');
+    const letters = 'ABCDEFGHJKLMNPRSTUVWXYZ';
+    const no = d(seed) + letters[(seed >>> 7) % letters.length] + d(seed >>> 13);
+    document.getElementById('form-name').textContent = name;
+    document.getElementById('form-no').textContent = no;
+    document.getElementById('f-form').value = name;
+    document.getElementById('f-no').value = no;
+    document.title = name + ' #' + no + ' – PA, Inc';
+  })();
   // no address to send to yet: the form only acknowledges for now
   document.getElementById('prank-form').addEventListener('submit', e => {
     e.preventDefault();
