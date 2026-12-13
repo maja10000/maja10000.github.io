@@ -29,7 +29,7 @@
     position: relative; isolation: isolate;
     min-height: 100%;
     background: #8f7393;         /* the paper itself is the fixed sheet inside the opening screen, below */
-    padding-bottom: 140px;
+    padding-bottom: 0;
     overflow: clip;              /* clip, not hidden, so the opening screen can stay pinned while you scroll */
   }
   /* the words keep a readable width in the middle of the spread */
@@ -98,7 +98,7 @@
   }
   .stage header { padding-top: 0; }
   .js .logo h1, .js .logo .sub { opacity: 0; will-change: opacity, transform; }
-  .js .quote span { opacity: 0; will-change: opacity, transform; }
+  .js .quote > span { opacity: 0; will-change: opacity, transform; }
   @media (prefers-reduced-motion: reduce) {
     .intro { height: auto; }
     .stage { position: relative; height: auto; padding-block: 34px 26px; }
@@ -114,12 +114,13 @@
 
   header { text-align: center; padding: 34px 16px 0; }
   /* the line above the sphere */
-  .quote { margin: 0 0 clamp(4px, 1vw, 12px); font: 700 clamp(14px, 1.6vw, 18px)/1.35 "Times New Roman", Times, serif; letter-spacing: .04em; text-transform: uppercase; }
+  .quote { margin: 0 0 clamp(4px, 1vw, 12px); font: 700 clamp(10.5px, 1.2vw, 15px)/1.4 "Times New Roman", Times, serif; letter-spacing: .035em; text-transform: uppercase; }
+  .quote .w { white-space: nowrap; }          /* a word never breaks between its letters */
   /* printed by hand: each letter sits a hair off the line and takes the ink a little differently,
      and the whole line is pressed through the same rough-paper filter as the old strip */
   .quote { color: #120c12; text-shadow: none; filter: url(#press-type); }
   .quote i { font-style: normal; display: inline-block; }
-  .quote span { display: block; }
+  .quote > span { display: block; text-wrap: balance; }   /* if a line must wrap, it splits into even halves */
 
   /* one unbroken black band, its text looping sideways */
   .band-wrap { margin-top: 18px; }
@@ -406,6 +407,11 @@
   @keyframes slide-press { to { transform: translateX(-25%); } }
   @media (prefers-reduced-motion: reduce) { .press-strip .track { animation: none; } }
 
+  /* the very bottom: a small blind-embossed © line, pressed into the paper with no ink */
+  .colophon { text-align: center; padding: 0 16px clamp(40px, 5vw, 70px); }
+  .colophon p { display: inline-block; margin: 0; padding: 4px 8px;
+                font: 400 clamp(11px, .9vw, 13px)/1 "Times New Roman", Tinos, Times, serif; letter-spacing: .12em;
+                color: #000; mix-blend-mode: overlay; filter: url(#emboss-fine); opacity: .9; }
   /* ---- SUBTLE: no boxes, no black blocks. Small, fine type in a soft ink set straight onto the paper,
      one quiet column on the left. The [Request] marks and L O V E M E are pressed in blind. ---- */
   .subtle { padding: clamp(40px, 6vw, 90px) 0 0; }
@@ -664,6 +670,8 @@
     </ul>
   </nav>
 
+  <footer class="colophon"><p>© Prank Agency, Inc</p></footer>
+
 
 </div>
 
@@ -677,7 +685,7 @@
   const dome  = document.querySelector('.logo .dome');
   const title = document.querySelector('.logo h1');
   const sub   = document.querySelector('.logo .sub');
-  const lines = [...document.querySelectorAll('.quote span')];
+  const lines = [...document.querySelectorAll('.quote > span')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   if (!intro || !dome) return;
 
@@ -798,16 +806,18 @@
 (() => {
   let t = 1213;
   const r = () => { t = (t * 1103515245 + 12345) & 0x7fffffff; return t / 0x7fffffff; };
-  document.querySelectorAll('.quote span').forEach(line => {
+  document.querySelectorAll('.quote > span').forEach(line => {
     const text = line.textContent; line.textContent = '';
+    let word = null;
     for (const ch of text) {
-      if (ch === ' ') { line.append(' '); continue; }
+      if (ch === ' ') { line.append(' '); word = null; continue; }
+      if (!word) { word = document.createElement('span'); word.className = 'w'; line.append(word); }
       const i = document.createElement('i');
       i.textContent = ch;
       i.style.transform = `translateY(${((r() - .5) * .9).toFixed(2)}px) rotate(${((r() - .5) * 1.4).toFixed(2)}deg)`;
       i.style.opacity = (0.78 + r() * 0.22).toFixed(2);
       if (r() > .8) i.style.marginRight = `${(r() * .9).toFixed(2)}px`;
-      line.append(i);
+      word.append(i);
     }
   });
 })();
